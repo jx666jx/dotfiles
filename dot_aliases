@@ -17,11 +17,11 @@ fi
 # list aliases
 alias ll='ls -la --group-directories-first'
 alias la='ls -l --group-directories-first'
-alias lf="ls -l | egrep -v '^d'"
+alias lf="ls -l | grep -E -v '^d'"
 alias ld='ls -ld */'
 alias l='ls -Ca --group-directories-first'
 alias lsp='ls -a '$PROJECT' --group-directories-first'
-alias lss='ls -a '$SCRIPTS' --group-directories-first'
+alias lss='ls -a '$SRE' --group-directories-first'
 alias lsd='ls -a '$DOWNLOADS' --group-directories-first'
 alias latr='ls -latr'
 
@@ -53,10 +53,6 @@ c() {
         open -a "Visual Studio Code" "$@"
     fi
 }
-# vscode refresh IPC
-vscri() {
-   export VSCODE_IPC_HOOK_CLI=$(lsof 2>/dev/null | grep $UID/vscode-ipc | awk '{print $(NF-1)}' | head -n 1)
-}
 
 ### GLab
 alias gl='glab'
@@ -65,7 +61,7 @@ alias gl='glab'
 alias t='talosctl'
 
 ### k8s
-alias kl='klogin.sh'
+alias kl='klogin '
 alias k='kubectl '
 alias kns='kubens '
 alias kcx='kubectx '
@@ -75,9 +71,6 @@ alias h='helm '
 
 ### docker
 alias d='sudo docker '
-
-### terraform
-alias tf='terraform '
 
 ### bat
 alias cat='bat -p --paging=never'
@@ -108,12 +101,6 @@ fzf --ansi --disabled --query "$INITIAL_QUERY" \
     --preview-window 'up,60%,border-bottom,+{2}+3/3,~3' \
     --bind 'enter:become(vim {1} +{2})'
 }
-
-# show formatted json
-jxson() {
-    cat $1 | $PYTHON -c "import sys, json; parse=(json.load(sys.stdin)); print (json.dumps(parse, indent=4))"
-}
-
 # make dir and enter
 mcd() {
     mkdir -p $1
@@ -126,26 +113,17 @@ tat() {
     select sel in $(tmux ls -F '#{session_name}' ); do break; done
     tmux attach -t "$sel"
 }
-tla() {
-    select sel in $(tmux ls -F '#{session_name}'); do break; done
-    tmux attach -t "$sel"
-}
-logz() {
-    tmux new-session -d -s logz -n 'sys_logs' >/dev/null
-    tmux splitw -v -t logz:1.1
-    tmux select-pane -t logz:1.1
-    tmux send-keys -t logz:1.1 'tail -f /var/log/syslog' Enter
-    tmux select-pane -t logz:1.2
-    tmux send-keys -t logz:1.2 'tail -f /var/log/dmesg' Enter
+tdsk() {
+    local tmux_bin
+    tmux_bin=$(whence -p tmux)
+    [[ -n "$tmux_bin" ]] || { echo "tmux is not installed." >&2; return 1; }
 
-    tmux new-window -t logz -n 'apache_logs' >/dev/null
-    tmux splitw -v -t logz:2.1
-    tmux select-pane -t logz:2.1
-    tmux send-keys -t logz:2.1 'tail -f /var/log/apache2/access.log' Enter
-    tmux select-pane -t logz:2.2
-    tmux send-keys -t logz:2.2 'tail -f /var/log/apache2/error.log' Enter
-
-    tmux a -t logz
+    "$tmux_bin" has-session -t tdsk 2>/dev/null && "$tmux_bin" kill-session -t tdsk
+    "$tmux_bin" new-session -d -s tdsk -n workspace -c "$PROJECT"
+    "$tmux_bin" split-window -h -t tdsk:1.1 -c "$DOWNLOADS"
+    "$tmux_bin" split-window -v -t tdsk:1.1 -c "$SRE"
+    "$tmux_bin" send-keys -t tdsk:1.3 htop Enter
+    "$tmux_bin" attach -t tdsk
 }
 
 # ansible shorts
@@ -159,28 +137,71 @@ apcv() {
  ansible-playbook -vvv $1 -i ~/ansible-inventory/inventory-core.yml
 }
 
-# python stuff
+# PYTHON aliases
+
+# Create/use .venv and install project dependencies
+# Usage: cvenv [prompt] [--py 3.12]
 cvenv() {
-    $PYTHON -m venv .venv --prompt=$1
+  local prompt="" pyver=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --py) pyver="$2"; shift 2;;
+      *) prompt="$1"; shift;;
+    esac
+  done
+
+  if [[ -n "$pyver" ]]; then
+    uv venv --python "$pyver" .venv
+  else
+    uv venv .venv  # creates if missing; fast no-op if exists
+  fi
+
+  if [[ -f pyproject.toml ]]; then
+    uv sync
+  elif [[ -f requirements.txt ]]; then
+    uv pip install --python .venv/bin/python -r requirements.txt
+  fi
+
+  # Optional activation for interactive work (mirrors your original behavior)
+  if [[ -f .venv/bin/activate ]]; then
     source .venv/bin/activate
-    pip install wheel
-    pipup
-    if [ -f requirements.txt ]; then
-        pip install -r requirements.txt
+    if [[ -n "$prompt" ]]; then
+      export VIRTUAL_ENV_PROMPT="(${prompt}) "
     fi
+  fi
 }
+
+# Install packages into the project environment
+# - If pyproject exists, persist to pyproject + uv.lock via `uv add`
+# - Else, install into the local .venv and record the requested specs in requirements.txt
 pipin() {
-    pip install $*
-    #pip install  --no-index --find-links file://$PROJECT/ $*
+  if [[ $# -eq 0 ]]; then
+    echo "Usage: pipin <pkg> [pkg2==ver ...]" >&2
+    return 2
+  fi
+  if [[ -f pyproject.toml ]]; then
+    uv add "$@"
+  else
+    if [[ -x .venv/bin/python ]]; then
+      if uv pip install --python .venv/bin/python "$@"; then
+        printf '%s\n' "$@" >> requirements.txt
+      else
+        return 1
+      fi
+    else
+      echo "No .venv found. Run cvenv first." >&2
+      return 1
+    fi
+  fi
 }
-pipup(){
-    pip list --outdated --format=json | jq -r '.[] | "\(.name)==\(.latest_version)"' | xargs -n1 pip install -U
-}
+
+# List installed packages (within the project env)
 pipl() {
-    pip list
-}
-pipfree() {
-    pip freeze --all > requirements.txt
+  if [[ -x .venv/bin/python ]]; then
+    uv pip list --python .venv/bin/python "$@"
+  else
+    uv pip list "$@"
+  fi
 }
 
 # cd function that will activate venv in current path, searching up directory tree
@@ -238,10 +259,4 @@ if [ -x /usr/bin/dircolors ]; then
     test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
     alias ls='ls --color=auto'
     alias grep='grep --color=auto'
-    alias fgrep='fgrep --color=auto'
-    alias egrep='egrep --color=auto'
 fi
-
-# Add an "alert" alias for long running commands.  Use like so:
-#   sleep 10; alert
-alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'

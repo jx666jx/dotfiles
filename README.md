@@ -41,11 +41,9 @@ oh-my-zsh powerlevel10k theme
 
 #### brew install
 
-```brew tap hashicorp/tap```
-
 ```brew update```
 
-```brew install argocd atuin bat calicoctl chezmoi curl coreutils docker fd fzf gh glab htop ipcalc jq netcat nmap ripgrep talosctl kubectl kubectx k9s pgrep helm oras uv kustomize hashicorp/tap/terraform```
+```brew install argocd atuin bat calicoctl chezmoi curl coreutils docker fd fzf gh glab htop ipcalc jq netcat nmap ripgrep talosctl kubectl kubectx k9s pgrep helm oras uv kustomize opentofu```
 
 ### linux
 
@@ -53,10 +51,9 @@ oh-my-zsh powerlevel10k theme
 
 ```sudo apt install curl dnsutils fonts-powerline git htop ipcalc jq netcat-traditional nmap pgrep wget zsh```
 
-#### get these binaries into your $PATH (~/.local/bin)
+#### get these binaries into your $PATH
 
 - argocd
-
 
     ```https://github.com/argoproj/argo-cd```
 - bat
@@ -109,12 +106,12 @@ oh-my-zsh powerlevel10k theme
 - oras
 
     ```https://github.com/oras-project/oras/releases```
+- opentofu
+
+    ```https://github.com/opentofu/opentofu/releases/tag/v1.13.10```
 - ripgrep
 
     ```https://github.com/BurntSushi/ripgrep/releases```
-- terraform
-
-    ```https://github.com/hashicorp/terraform/releases```
 - talosctl
 
     ```https://github.com/siderolabs/talos/releases```
