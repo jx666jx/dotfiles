@@ -1,120 +1,86 @@
 # dotfiles setup
 
-- install chezmoi and dotfiles
+- Install chezmoi and apply dotfiles:
 
-    ```sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply https://github.com/jx666jx/dotfiles```
-- install dotfiles with cehzmoi but remove chezmoi when done
+  ```sh
+  sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply https://github.com/jx666jx/dotfiles
+  ```
 
-    ```sh -c "$(curl -fsLS get.chezmoi.io)" -- init --one-shot https://github.com/jx666jx/dotfiles```
+- Apply dotfiles once, then remove chezmoi:
 
-## tools
+  ```sh
+  sh -c "$(curl -fsLS get.chezmoi.io)" -- init --one-shot https://github.com/jx666jx/dotfiles
+  ```
 
-install these before cloning the dotfiles
+Both bootstrap commands run this repository's `run_once_before_` scripts before
+the dotfiles are applied. On macOS they install Homebrew and the listed
+formulae; on Debian/Ubuntu they update APT and install packages available from
+the configured repositories. These scripts run once per machine.
 
-### install oh-my-zsh
+## Tools
 
-```sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"```
+The following are installed by the bootstrap scripts.
 
-oh-my-zsh auto-suggestions
+### macOS bootstrap
 
-```git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions```
+Homebrew, plus: `argocd`, `atuin`, `bat`, `calicoctl`,
+`coreutils`, `curl`, `docker`, `fd`, `fzf`, `gh`, `glab`, `helm`, `htop`,
+`ipcalc`, `jq`, `k9s`, `kubectx`, `kustomize`, `nmap`, `oras`, `ripgrep`,
+`talosctl`, `tmux`, `uv`, and `vim`.
 
-oh-my-zsh powerlevel10k theme
+### Debian/Ubuntu bootstrap
 
-```git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"```
+`curl`, `dnsutils`, `fonts-powerline`, `git`, `htop`, `ipcalc`, `jq`,
+`netcat-traditional`, `nmap`, `procps`, `wget`, and `zsh`.
 
-### install VSCode
+## Additional setup
 
-- arm
+### Oh My Zsh
 
-```https://code.visualstudio.com/docs/?dv=linuxarm64_deb```
+Install Oh My Zsh:
 
-- X64
+```sh
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+```
 
-```https://code.visualstudio.com/docs/?dv=linux64_deb```
+Install the zsh-autosuggestions plugin:
 
-- mac
+```sh
+git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
+```
 
-```https://code.visualstudio.com/docs?dv=osx```
+Install the Powerlevel10k theme:
 
-### mac os
+```sh
+git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
+```
 
-#### brew install
+### VS Code
 
-```brew update```
+- [Linux ARM64](https://code.visualstudio.com/docs/?dv=linuxarm64_deb)
+- [Linux x64](https://code.visualstudio.com/docs/?dv=linux64_deb)
+- [macOS](https://code.visualstudio.com/docs?dv=osx)
 
-```brew install argocd atuin bat calicoctl chezmoi curl coreutils docker fd fzf gh glab htop ipcalc jq netcat nmap ripgrep talosctl kubectl kubectx k9s pgrep helm oras uv kustomize opentofu```
+### Linux tool repositories
 
-### linux
+These are the upstream sources for tools not installed by the base APT bootstrap.
 
-#### install default repo stuff
-
-```sudo apt install curl dnsutils fonts-powerline git htop ipcalc jq netcat-traditional nmap pgrep wget zsh```
-
-#### get these binaries into your $PATH
-
-- argocd
-
-    ```https://github.com/argoproj/argo-cd```
-- bat
-
-    ```https://github.com/sharkdp/bat/releases```
-- calicoctl
-
-    ```https://github.com/projectcalico/calico/releases```
-- chezmoi
-
-    ```https://github.com/twpayne/chezmoi/releases```
-- docker
-
-    ```https://docs.docker.com/engine/install/```
-- fd
-
-    ```https://github.com/sharkdp/fd/releases```
-- flux
-
-    ```https://github.com/fluxcd/flux2/releases```
-- fzf
-
-    ```https://github.com/junegunn/fzf/releases```
-- gh
-
-    ```https://github.com/cli/cli/releases```
-- glab
-
-    ```https://gitlab.com/gitlab-org/cli/-/releases```
-- helm
-
-    ```https://github.com/helm/helm/releases```
-- kubectl
-    - Grab the latest version for platform. (update the url for amd or arm)
-
-        ```curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/{amd64|arm64}/kubectl"```
-
-    - Directly download a specific version and platform.
-
-        ```curl -LO https://dl.k8s.io/release/v1.35.0/bin/linux/arm64/kubectl```
-- kubectx / kubens
-
-    ```https://github.com/ahmetb/kubectx/releases```
-- k9s
-
-    ```https://github.com/derailed/k9s/releases```
-- kustomize
-
-    ```https://github.com/kubernetes-sigs/kustomize/releases```
-- oras
-
-    ```https://github.com/oras-project/oras/releases```
-- opentofu
-
-    ```https://github.com/opentofu/opentofu/releases/tag/v1.13.10```
-- ripgrep
-
-    ```https://github.com/BurntSushi/ripgrep/releases```
-- talosctl
-
-    ```https://github.com/siderolabs/talos/releases```
-- uv
-
-    ```https://github.com/astral-sh/uv/releases```
+- [Argo CD](https://github.com/argoproj/argo-cd)
+- [bat](https://github.com/sharkdp/bat)
+- [Calico](https://github.com/projectcalico/calico)
+- [Docker Engine](https://docs.docker.com/engine/install/)
+- [fd](https://github.com/sharkdp/fd)
+- [Flux](https://github.com/fluxcd/flux2)
+- [fzf](https://github.com/junegunn/fzf)
+- [GitHub CLI](https://github.com/cli/cli)
+- [GitLab CLI](https://gitlab.com/gitlab-org/cli)
+- [Helm](https://github.com/helm/helm)
+- [kubectl](https://kubernetes.io/docs/tasks/tools/)
+- [kubectx / kubens](https://github.com/ahmetb/kubectx)
+- [k9s](https://github.com/derailed/k9s)
+- [Kustomize](https://github.com/kubernetes-sigs/kustomize)
+- [OpenTofu](https://github.com/opentofu/opentofu)
+- [ORAS](https://github.com/oras-project/oras)
+- [ripgrep](https://github.com/BurntSushi/ripgrep)
+- [Talos](https://github.com/siderolabs/talos)
+- [uv](https://github.com/astral-sh/uv)

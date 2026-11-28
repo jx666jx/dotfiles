@@ -7,7 +7,7 @@ PROJECT=~/projects
 BIN=~/.local/bin
 DOWNLOADS=~/dump
 TMP=~/tmp
-PYTHON=python3.13
+PYTHON=python3.14
 
 # Use gls if available (macOS with coreutils), otherwise use ls
 if command -v gls >/dev/null 2>&1; then
