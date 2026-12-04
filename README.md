@@ -26,7 +26,7 @@ The following are installed by the bootstrap scripts.
 Homebrew, plus: `argocd`, `atuin`, `bat`, `calicoctl`,
 `coreutils`, `curl`, `docker`, `fd`, `fzf`, `gh`, `glab`, `helm`, `htop`,
 `ipcalc`, `jq`, `k9s`, `kubectx`, `kustomize`, `nmap`, `oras`, `ripgrep`,
-`talosctl`, `tmux`, `uv`, and `vim`.
+`sofka`, `talosctl`, `tmux`, `uv`, and `vim`.
 
 ### Debian/Ubuntu bootstrap
 
@@ -65,22 +65,23 @@ git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "${ZSH_CUSTOM:-
 
 These are the upstream sources for tools not installed by the base APT bootstrap.
 
-- [Argo CD](https://github.com/argoproj/argo-cd)
+- [argocd](https://github.com/argoproj/argo-cd)
 - [bat](https://github.com/sharkdp/bat)
-- [Calico](https://github.com/projectcalico/calico)
+- [calicoctl](https://github.com/projectcalico/calico)
 - [Docker Engine](https://docs.docker.com/engine/install/)
 - [fd](https://github.com/sharkdp/fd)
-- [Flux](https://github.com/fluxcd/flux2)
+- [flux](https://github.com/fluxcd/flux2)
 - [fzf](https://github.com/junegunn/fzf)
-- [GitHub CLI](https://github.com/cli/cli)
-- [GitLab CLI](https://gitlab.com/gitlab-org/cli)
-- [Helm](https://github.com/helm/helm)
+- [ghub](https://github.com/cli/cli)
+- [glab](https://gitlab.com/gitlab-org/cli)
+- [helm](https://github.com/helm/helm)
 - [kubectl](https://kubernetes.io/docs/tasks/tools/)
 - [kubectx / kubens](https://github.com/ahmetb/kubectx)
 - [k9s](https://github.com/derailed/k9s)
-- [Kustomize](https://github.com/kubernetes-sigs/kustomize)
-- [OpenTofu](https://github.com/opentofu/opentofu)
-- [ORAS](https://github.com/oras-project/oras)
+- [kustomize](https://github.com/kubernetes-sigs/kustomize)
+- [opentofu](https://github.com/opentofu/opentofu)
+- [oras](https://github.com/oras-project/oras)
 - [ripgrep](https://github.com/BurntSushi/ripgrep)
-- [Talos](https://github.com/siderolabs/talos)
+- [sofka](https://github.com/nklmilojevic/sofka/releases)
+- [talosctl](https://github.com/siderolabs/talos)
 - [uv](https://github.com/astral-sh/uv)

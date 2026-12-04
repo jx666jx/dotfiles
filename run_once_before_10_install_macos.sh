@@ -24,7 +24,7 @@ else
 fi
 
 # packages to install with Homebrew.
-packages='argocd atuin bat calicoctl coreutils curl docker fd fzf gh glab helm htop ipcalc jq k9s kubectx kustomize nmap oras ripgrep talosctl tmux uv vim'
+packages='argocd atuin bat calicoctl coreutils curl docker fd fzf gh glab helm htop ipcalc jq k9s kubectx kustomize nmap oras ripgrep sofka talosctl tmux uv vim'
 
 for package in $packages; do
     if "$brew_bin" list --formula "$package" >/dev/null 2>&1; then
