@@ -24,7 +24,7 @@ The following are installed by the bootstrap scripts.
 ### macOS bootstrap
 
 Homebrew, plus: `argocd`, `atuin`, `bat`, `calicoctl`,
-`coreutils`, `cloudflared`, `curl`, `docker`, `fd`, `fzf`, `gh`, `glab`, `helm`, `htop`,
+`coreutils`, `curl`, `docker`, `fd`, `fzf`, `gh`, `glab`, `helm`, `htop`,
 `ipcalc`, `jq`, `k9s`, `kubectx`, `kustomize`, `nmap`, `oras`, `ripgrep`,
 `sofka`, `talosctl`, `tmux`, `uv`, and `vim`.
 
@@ -68,7 +68,6 @@ These are the upstream sources for tools not installed by the base APT bootstrap
 - [argocd](https://github.com/argoproj/argo-cd)
 - [bat](https://github.com/sharkdp/bat)
 - [calicoctl](https://github.com/projectcalico/calico)
-- [cloudflared](https://github.com/cloudflare/cloudflared)
 - [Docker Engine](https://docs.docker.com/engine/install)
 - [fd](https://github.com/sharkdp/fd)
 - [flux](https://github.com/fluxcd/flux2)
